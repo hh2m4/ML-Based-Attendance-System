@@ -1,0 +1,18 @@
+[Unit]
+Description=Face Attendance Flask App
+After=network.target
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/home/pi/lightweight_attendance_system
+Environment=CAMERA_BACKEND=v4l2
+Environment=PROCESS_EVERY_N_FRAMES=3
+Environment=CAMERA_WIDTH=640
+Environment=CAMERA_HEIGHT=480
+ExecStart=/home/pi/lightweight_attendance_system/.venv/bin/python /home/pi/lightweight_attendance_system/app.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

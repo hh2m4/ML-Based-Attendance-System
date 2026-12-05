@@ -1,0 +1,30 @@
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# IDE / editor
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Runtime / generated data (privacy + machine-specific)
+# Biometric embeddings, attendance DB, exports and the imported
+# calibration bundle are all generated locally and must NOT be committed.
+data/*.pkl
+data/*.db
+data/*.csv
+!data/.gitkeep
+
+# Local environment overrides
+.env

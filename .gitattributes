@@ -1,0 +1,7 @@
+# Normalize line endings on commit; auto-detect text vs binary.
+* text=auto
+
+# Treat model weights and pickles as binary.
+*.onnx binary
+*.pkl  binary
+*.db   binary

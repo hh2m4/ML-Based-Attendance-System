@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title }} - {{ app_title }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <div>
+                <h1 class="brand">{{ app_title }}</h1>
+                <p class="subtitle">Single codebase with Colab calibration and webcam enrollment</p>
+            </div>
+            <nav class="nav">
+                <a href="{{ url_for('index') }}">Dashboard</a>
+                <a href="{{ url_for('register_page') }}">Register</a>
+                <a href="{{ url_for('history_page') }}">History</a>
+                <a href="{{ url_for('users_page') }}">Users</a>
+            </nav>
+        </div>
+    </header>
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

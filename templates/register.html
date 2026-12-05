@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="grid grid-2">
+    <div class="card">
+        <h2>Registration Camera</h2>
+        <img class="video-frame" src="{{ url_for('video_feed') }}" alt="Registration feed">
+    </div>
+    <div class="stack">
+        <div class="card">
+            <h2>Add or Update User</h2>
+            <form id="register-form" class="form-grid">
+                <label>
+                    Roll Number / User ID
+                    <input type="text" name="user_id" placeholder="01" required>
+                </label>
+                <label>
+                    Display Name
+                    <input type="text" name="display_name" placeholder="Optional, defaults to user ID">
+                </label>
+                <label>
+                    Samples to Capture
+                    <input type="number" name="sample_target" value="10" min="3" max="20" required>
+                </label>
+                <button class="button" type="submit">Start Registration</button>
+            </form>
+            <p class="muted" style="margin-top: 12px;">The broken folder dataset is no longer required. Registration is the main enrollment method for both Windows and Raspberry Pi.</p>
+        </div>
+        <div class="card">
+            <h2>Registration Status</h2>
+            <p><strong>Status:</strong> <span id="reg-status">idle</span></p>
+            <p><strong>User:</strong> <span id="reg-user">-</span></p>
+            <p><strong>Progress:</strong> <span id="reg-progress">0/0</span></p>
+            <p><strong>Message:</strong> <span id="reg-message">Waiting.</span></p>
+        </div>
+        <div class="card">
+            <h2>Tips</h2>
+            <ul class="plain-list">
+                <li>Keep only one face in the frame during registration.</li>
+                <li>Move your head slightly between captures for better variation.</li>
+                <li>You can register the same user ID again to add more embeddings.</li>
+                <li>Use this same page on Windows and Raspberry Pi because the codebase is identical.</li>
+            </ul>
+        </div>
+    </div>
+</section>
+<script>
+const form = document.getElementById('register-form');
+form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const formData = new FormData(form);
+    const payload = Object.fromEntries(formData.entries());
+    const response = await fetch('{{ url_for('api_register') }}', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+    });
+    const data = await response.json();
+    if (!data.ok) {
+        alert(data.error || 'Registration failed.');
+    }
+    await refreshRegistration();
+});
+
+async function refreshRegistration() {
+    const response = await fetch('{{ url_for('api_register_status') }}');
+    const data = await response.json();
+    document.getElementById('reg-status').textContent = data.status || 'idle';
+    document.getElementById('reg-user').textContent = data.display_name || data.user_id || '-';
+    document.getElementById('reg-progress').textContent = `${data.captured || 0}/${data.target || 0}`;
+    document.getElementById('reg-message').textContent = data.message || 'Waiting.';
+}
+refreshRegistration();
+setInterval(refreshRegistration, 1000);
+</script>
+{% endblock %}

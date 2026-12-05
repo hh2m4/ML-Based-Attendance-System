@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="stack">
+    <div class="card">
+        <h2>Registered Users</h2>
+        <p class="muted">Users in this table were enrolled live and stored in the shared embeddings file. No folder dataset is required for the main workflow.</p>
+    </div>
+    <div class="card">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>User ID</th>
+                        <th>Display Name</th>
+                        <th>Embedding Samples</th>
+                        <th>Created At</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td>{{ user.user_id }}</td>
+                        <td>{{ user.display_name }}</td>
+                        <td>{{ user.sample_count }}</td>
+                        <td>{{ user.created_at }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="empty-state">No users registered yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="stack">
+    <div class="card">
+        <h2>Attendance History</h2>
+        <form method="get" class="filter-row">
+            <label>
+                Date
+                <input type="date" name="date" value="{{ selected_date }}">
+            </label>
+            <label>
+                User ID
+                <input type="text" name="user_id" value="{{ selected_user_id }}" placeholder="01">
+            </label>
+            <button class="button" type="submit">Filter</button>
+            <a class="button secondary" href="{{ url_for('history_page') }}">Clear</a>
+            <a class="button secondary" href="{{ url_for('export_attendance') }}">Export CSV</a>
+        </form>
+    </div>
+    <div class="card">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Display Name</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Recorded At</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                    <tr>
+                        <td>{{ row.user_id }}</td>
+                        <td>{{ row.display_name }}</td>
+                        <td>{{ row.attendance_date }}</td>
+                        <td>{{ row.attendance_time }}</td>
+                        <td>{{ row.created_at }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="empty-state">No attendance records found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}

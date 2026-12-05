@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="grid grid-2">
+    <div class="card">
+        <h2>Live Recognition</h2>
+        <img class="video-frame" src="{{ url_for('video_feed') }}" alt="Live camera feed">
+    </div>
+    <div class="stack">
+        <div class="card">
+            <h2>System Status</h2>
+            <p><strong>Mode:</strong> <span id="mode">Loading...</span></p>
+            <p><strong>Message:</strong> <span id="message">Loading...</span></p>
+            <p><strong>Threshold:</strong> <span id="threshold">-</span></p>
+            <p><strong>Calibration bundle:</strong> <span id="bundle-status">-</span></p>
+            <p><strong>Bundle feature dim:</strong> <span id="bundle-dim">-</span></p>
+            <p><strong>Registered users:</strong> <span id="registered-user-count">-</span></p>
+            <p><strong>Attendance today:</strong> <span id="today-count">-</span></p>
+        </div>
+        <div class="card">
+            <h2>Latest Recognitions</h2>
+            <div id="recognition-list" class="status-list empty-state">No data yet.</div>
+        </div>
+        <div class="card">
+            <h2>Quick Actions</h2>
+            <div class="button-row">
+                <a class="button" href="{{ url_for('register_page') }}">Register New User</a>
+                <a class="button secondary" href="{{ url_for('history_page') }}">View Attendance</a>
+                <a class="button secondary" href="{{ url_for('export_attendance') }}">Export CSV</a>
+            </div>
+            <p class="muted" style="margin-top: 12px;">This version does not require a folder dataset. Start with the Colab calibration bundle, then enroll users from the webcam.</p>
+        </div>
+    </div>
+</section>
+<script>
+async function refreshStatus() {
+    const response = await fetch('{{ url_for('api_status') }}');
+    const data = await response.json();
+    document.getElementById('mode').textContent = data.mode;
+    document.getElementById('message').textContent = data.message;
+    document.getElementById('threshold').textContent = data.threshold;
+    document.getElementById('registered-user-count').textContent = data.registered_user_count;
+    document.getElementById('today-count').textContent = data.today_attendance_count;
+
+    const bundle = data.runtime_bundle || {};
+    document.getElementById('bundle-status').textContent = bundle.loaded ? `Loaded (${bundle.source || 'custom'})` : 'Not loaded';
+    document.getElementById('bundle-dim').textContent = bundle.feature_dim || '-';
+
+    const container = document.getElementById('recognition-list');
+    if (!data.recognitions || data.recognitions.length === 0) {
+        if ((data.registered_user_count || 0) === 0) {
+            container.innerHTML = '<div class="empty-state">No users enrolled yet. Open Register and capture webcam samples.</div>';
+        } else {
+            container.innerHTML = '<div class="empty-state">No recognized faces in the latest processed frame.</div>';
+        }
+        return;
+    }
+    container.innerHTML = data.recognitions.map(item => {
+        const badge = item.matched ? 'badge-ok' : 'badge-warn';
+        const attendance = item.attendance_marked_now ? '<span class="mini-pill">Marked now</span>' : '';
+        return `
+            <div class="status-item">
+                <div>
+                    <strong>${item.label}</strong>
+                    <div class="muted">score=${item.score}</div>
+                </div>
+                <div>
+                    <span class="badge ${badge}">${item.matched ? 'Matched' : 'Unknown'}</span>
+                    ${attendance}
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+refreshStatus();
+setInterval(refreshStatus, 1000);
+</script>
+{% endblock %}
